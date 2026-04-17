@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Teachers - Smart Attendance{% endblock %}
+{% block main_class %}app-main--wide{% endblock %}
+{% block content %}
+<section class="page-banner reveal"><div><span class="eyebrow">Teacher Accounts</span><h1>Manage permissions and access</h1><p>Admins can assign roles and enable or disable teacher accounts.</p></div></section>
+<section class="glass-card reveal reveal-delay-1">
+    <div class="table-responsive"><table class="table app-table"><thead><tr><th>Teacher</th><th>Email</th><th>Role</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
+    {% for teacher in teachers %}
+    <tr>
+        <td><strong>{{ teacher.full_name }}</strong><div class="table-subtext">{{ teacher.username }}</div></td>
+        <td>{{ teacher.email or 'Not set' }}</td>
+        <td>{{ teacher.role|title }}</td>
+        <td><span class="status-tag {% if teacher.is_active == 1 %}status-tag--success{% else %}status-tag--warning{% endif %}">{{ 'Active' if teacher.is_active == 1 else 'Disabled' }}</span></td>
+        <td class="text-end"><div class="table-actions justify-content-end"><form method="POST" action="{{ url_for('admin.change_teacher_role', teacher_id=teacher.id) }}"><input type="hidden" name="role" value="{{ 'admin' if teacher.role != 'admin' else 'teacher' }}"><button type="submit" class="btn btn-sm btn-outline-secondary">Make {{ 'Admin' if teacher.role != 'admin' else 'Teacher' }}</button></form><form method="POST" action="{{ url_for('admin.change_teacher_status', teacher_id=teacher.id) }}"><button type="submit" class="btn btn-sm btn-warning">Toggle status</button></form></div></td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

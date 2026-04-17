@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#f3f6fb;font-family:Arial,sans-serif;color:#0f172a;">
+    <div style="max-width:620px;margin:0 auto;background:#ffffff;border-radius:18px;padding:32px;border:1px solid #dbe4f0;">
+        <p style="margin:0 0 10px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#0f766e;">Smart Attendance Alert</p>
+        <h1 style="margin:0 0 14px;font-size:28px;">Low attendance notice</h1>
+        <p style="margin:0 0 18px;line-height:1.6;">{{ student.name }} ({{ student.roll_number }}) is currently below the configured attendance threshold.</p>
+        <p style="margin:0 0 18px;line-height:1.6;">Current attendance percentage: <strong>{{ student.attendance_percent }}%</strong>.</p>
+        <p style="margin:0;line-height:1.6;color:#64748b;">Please review the student's attendance records and take any needed action.</p>
+    </div>
+</body>
+</html>

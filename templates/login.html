@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Login - Smart Attendance{% endblock %}
+{% block body_class %}auth-shell{% endblock %}
+{% block navbar %}{% endblock %}
+{% block content %}
+<section class="auth-layout reveal">
+    <div class="auth-brand">
+        <span class="eyebrow">Professional Teacher Access</span>
+        <h1>Run attendance from one polished control room.</h1>
+        <p>Secure sign-in, guided workflow, live camera capture, and date-wise record review in one place.</p>
+        <div class="auth-points">
+            <div><i class="bi bi-check2-circle"></i> Student onboarding with face capture</div>
+            <div><i class="bi bi-check2-circle"></i> One-click live attendance sessions</div>
+            <div><i class="bi bi-check2-circle"></i> Date-wise searchable attendance history</div>
+        </div>
+    </div>
+    <div class="surface auth-card reveal reveal-delay-1">
+        <h2 class="surface__title text-start">Teacher sign in</h2>
+        <p class="surface__subtitle text-start">Access your dashboard and continue today's attendance workflow.</p>
+        <form method="POST" action="{{ url_for('auth.login') }}" class="stack-form">
+            <div>
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control" id="username" name="username" required autocomplete="username" placeholder="Enter your username">
+            </div>
+            <div>
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
+            </div>
+            <button type="submit" class="btn btn-auth">Sign in</button>
+        </form>
+        <div class="auth-meta">
+            <a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+            <a href="{{ url_for('auth.register_teacher') }}">Create teacher account</a>
+        </div>
+        <div class="hint-box">Demo access: <strong>admin</strong> / <strong>admin123</strong></div>
+    </div>
+</section>
+{% endblock %}
+

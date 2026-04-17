@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Import Students - Smart Attendance{% endblock %}
+{% block main_class %}app-main--wide{% endblock %}
+{% block content %}
+<section class="page-banner reveal">
+    <div>
+        <span class="eyebrow">Bulk Import</span>
+        <h1>Import students from CSV</h1>
+        <p>Use columns like <code>roll_number</code>, <code>name</code>, <code>class</code>, <code>section</code>, <code>email</code>, <code>phone</code>, and <code>guardian_email</code>.</p>
+    </div>
+</section>
+<section class="glass-card reveal reveal-delay-1 narrow-card">
+    <form method="POST" enctype="multipart/form-data" class="stack-form">
+        <div><label class="form-label">CSV file</label><input type="file" name="csv_file" class="form-control" accept=".csv" required></div>
+        <div class="inline-note"><i class="bi bi-info-circle-fill"></i>Duplicate roll numbers are skipped automatically so you can safely import an updated roster.</div>
+        <button type="submit" class="btn btn-primary">Import students</button>
+    </form>
+</section>
+{% endblock %}

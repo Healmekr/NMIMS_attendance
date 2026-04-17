@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Attendance Records - Smart Attendance{% endblock %}
+{% block main_class %}app-main--wide{% endblock %}
+{% block content %}
+<section class="page-banner reveal">
+    <div>
+        <span class="eyebrow">Attendance Records</span>
+        <h1>Search, filter, export, and correct attendance</h1>
+        <p>Records are now session-aware with class, subject, period, status, audit history, and export support.</p>
+    </div>
+    <div class="page-banner__actions">
+        <a href="{{ url_for('attendance.export_attendance', **selected_filters) }}" class="btn btn-outline-secondary"><i class="bi bi-download me-2"></i>Export CSV</a>
+        <a href="{{ url_for('attendance.attendance') }}" class="btn btn-success"><i class="bi bi-camera-video me-2"></i>Take attendance</a>
+    </div>
+</section>
+
+<section class="stats-grid stats-grid--compact reveal reveal-delay-1">
+    <article class="metric-card metric-card--soft"><span class="metric-label">Visible Records</span><strong>{{ summary.total_records }}</strong></article>
+    <article class="metric-card metric-card--soft"><span class="metric-label">Students Covered</span><strong>{{ summary.unique_students }}</strong></article>
+    <article class="metric-card metric-card--soft"><span class="metric-label">Present / Late / Absent</span><strong>{{ summary.present }}/{{ summary.late }}/{{ summary.absent }}</strong></article>
+</section>
+
+<section class="glass-card reveal reveal-delay-2">
+    <form method="GET" class="filter-grid filter-grid--records">
+        <div><label class="form-label">Date</label><select class="form-select form-control" name="date"><option value="">All dates</option>{% for date in filter_options.dates %}<option value="{{ date }}" {% if selected_filters.date == date %}selected{% endif %}>{{ date }}</option>{% endfor %}</select></div>
+        <div><label class="form-label">Class</label><select class="form-select form-control" name="class"><option value="">All classes</option>{% for item in filter_options.classes %}<option value="{{ item }}" {% if selected_filters.class == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+        <div><label class="form-label">Section</label><select class="form-select form-control" name="section"><option value="">All sections</option>{% for item in filter_options.sections %}<option value="{{ item }}" {% if selected_filters.section == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+        <div><label class="form-label">Status</label><select class="form-select form-control" name="status"><option value="">All statuses</option>{% for item in filter_options.statuses %}<option value="{{ item }}" {% if selected_filters.status == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+        <div><label class="form-label">Subject</label><select class="form-select form-control" name="subject"><option value="">All subjects</option>{% for item in filter_options.subjects %}<option value="{{ item }}" {% if selected_filters.subject == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+        <div><label class="form-label">Period</label><select class="form-select form-control" name="period"><option value="">All periods</option>{% for item in filter_options.periods %}<option value="{{ item }}" {% if selected_filters.period == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div>
+        <div><label class="form-label">Session</label><select class="form-select form-control" name="session_id"><option value="">All sessions</option>{% for session in recent_sessions %}<option value="{{ session.id }}" {% if selected_filters.session_id == session.id|string %}selected{% endif %}>{{ session.session_date }} | {{ session.class_name }} | {{ session.subject }} | {{ session.period_name }}</option>{% endfor %}</select></div>
+        <div><label class="form-label">Search</label><input type="search" class="form-control" name="search" value="{{ selected_filters.search }}" placeholder="Name or roll number"></div>
+        <div class="filter-actions"><button type="submit" class="btn btn-primary">Apply filters</button><a href="{{ url_for('attendance.view_attendance') }}" class="btn btn-outline-secondary">Clear</a></div>
+    </form>
+
+    <div class="table-responsive mt-4">
+        <table class="table app-table">
+            <thead>
+                <tr>
+                    <th>Date</th><th>Student</th><th>Session</th><th>Status</th><th>Teacher</th><th>Method</th><th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in records %}
+                <tr>
+                    <td><strong>{{ row.date }}</strong><div class="table-subtext">{{ row.time }}</div></td>
+                    <td><strong>{{ row.name }}</strong><div class="table-subtext">Roll {{ row.roll_number }} | {{ row['class'] or 'Class ?' }}{% if row.section %} - {{ row.section }}{% endif %}</div></td>
+                    <td><strong>{{ row.subject or 'General' }}</strong><div class="table-subtext">{{ row.period_name or 'Daily attendance' }}</div></td>
+                    <td><span class="status-tag {% if row.status in ['Present', 'Late'] %}status-tag--success{% elif row.status == 'Absent' %}status-tag--warning{% else %}status-tag--muted{% endif %}">{{ row.status }}</span></td>
+                    <td>{{ row.teacher_name }}</td>
+                    <td>{{ row.method }}</td>
+                    <td class="text-end"><a href="{{ url_for('attendance.edit_attendance', attendance_id=row.id) }}" class="btn btn-sm btn-outline-secondary">Review</a></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7"><div class="empty-state"><i class="bi bi-inbox"></i><h3>No records match these filters</h3><p>Clear the filters or run a new attendance session.</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

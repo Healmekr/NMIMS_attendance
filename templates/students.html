@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Students - Smart Attendance{% endblock %}
+{% block main_class %}app-main--wide{% endblock %}
+{% block content %}
+<section class="page-banner reveal">
+    <div>
+        <span class="eyebrow">Student Directory</span>
+        <h1>Manage students, imports, and face readiness</h1>
+        <p>Profiles, history, contact details, and face-sample readiness all live in one teacher-friendly directory.</p>
+    </div>
+    <div class="page-banner__actions">
+        <a href="{{ url_for('student.import_students') }}" class="btn btn-outline-secondary"><i class="bi bi-upload me-2"></i>Import CSV</a>
+        <a href="{{ url_for('student.register') }}" class="btn btn-primary"><i class="bi bi-person-plus me-2"></i>Add student</a>
+    </div>
+</section>
+
+<section class="glass-card reveal reveal-delay-1">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Directory</span>
+            <h2>Registered students</h2>
+        </div>
+        <div class="table-search">
+            <i class="bi bi-search"></i>
+            <input type="search" id="studentSearch" class="form-control" placeholder="Search by name, roll, class, or section">
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table app-table" id="studentsTable">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Academic</th>
+                    <th>Contacts</th>
+                    <th>Face Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                {% set sample_count = student.face_samples or 0 %}
+                <tr>
+                    <td>
+                        <strong>{{ student.name }}</strong>
+                        <div class="table-subtext">Roll {{ student.roll_number }}</div>
+                    </td>
+                    <td>
+                        <strong>{{ student['class'] or 'Not set' }}</strong>
+                        <div class="table-subtext">Section {{ student.section or 'Not set' }}</div>
+                    </td>
+                    <td>
+                        <strong>{{ student.email or 'No student email' }}</strong>
+                        <div class="table-subtext">Guardian: {{ student.guardian_email or 'Not set' }}</div>
+                    </td>
+                    <td>
+                        <span class="status-tag {% if sample_count >= 50 %}status-tag--success{% elif sample_count > 0 %}status-tag--warning{% else %}status-tag--muted{% endif %}">
+                            {% if sample_count >= 50 %}Ready{% elif sample_count > 0 %}Partial{% else %}Missing{% endif %}
+                        </span>
+                        <div class="table-subtext">{{ sample_count }} sample(s)</div>
+                    </td>
+                    <td class="text-end">
+                        <div class="table-actions justify-content-end">
+                            <a href="{{ url_for('student.student_profile', student_id=student.id) }}" class="btn btn-sm btn-outline-secondary">Profile</a>
+                            <a href="{{ url_for('student.edit_student', student_id=student.id) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form method="POST" action="{{ url_for('student.recapture_student', student_id=student.id) }}">
+                                <button type="submit" class="btn btn-sm btn-warning">Re-capture</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('student.delete_student_route', student_id=student.id) }}" onsubmit="return confirm('Delete this student and all related attendance data?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5"><div class="empty-state"><i class="bi bi-people"></i><h3>No students registered</h3><p>Add or import students to get started.</p><a href="{{ url_for('student.register') }}" class="btn btn-primary">Register student</a></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+document.getElementById('studentSearch')?.addEventListener('input', function () {
+    const query = this.value.toLowerCase();
+    document.querySelectorAll('#studentsTable tbody tr').forEach(function (row) {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(query) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

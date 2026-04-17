@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Settings - Smart Attendance{% endblock %}
+{% block main_class %}app-main--wide{% endblock %}
+{% block content %}
+<section class="page-banner reveal"><div><span class="eyebrow">Admin Settings</span><h1>Platform configuration</h1><p>Control camera behavior, attendance thresholds, and the SMTP credentials used for password reset and alert emails.</p></div></section>
+<section class="content-grid reveal reveal-delay-1">
+    <article class="glass-card">
+        <div class="section-heading"><div><span class="eyebrow">System</span><h2>Operational settings</h2></div></div>
+        <form method="POST" class="stack-form">
+            <div class="row g-3">
+                <div class="col-md-4"><label class="form-label">Camera index</label><input class="form-control" name="camera_index" value="{{ settings.camera_index }}"></div>
+                <div class="col-md-4"><label class="form-label">Target face samples</label><input class="form-control" name="target_face_samples" value="{{ settings.target_face_samples }}"></div>
+                <div class="col-md-4"><label class="form-label">Low attendance threshold (%)</label><input class="form-control" name="attendance_threshold" value="{{ settings.attendance_threshold }}"></div>
+                <div class="col-12"><label class="form-label">App base URL</label><input class="form-control" name="app_base_url" value="{{ settings.app_base_url }}" placeholder="https://your-domain.example"></div>
+                <div class="col-md-6"><label class="form-label">SMTP server</label><input class="form-control" name="mail_server" value="{{ settings.mail_server }}"></div>
+                <div class="col-md-2"><label class="form-label">Port</label><input class="form-control" name="mail_port" value="{{ settings.mail_port }}"></div>
+                <div class="col-md-4"><label class="form-label">Use TLS</label><select class="form-select form-control" name="mail_use_tls"><option value="true" {% if settings.mail_use_tls == 'true' %}selected{% endif %}>true</option><option value="false" {% if settings.mail_use_tls == 'false' %}selected{% endif %}>false</option></select></div>
+                <div class="col-md-6"><label class="form-label">SMTP username</label><input class="form-control" name="mail_username" value="{{ settings.mail_username }}"></div>
+                <div class="col-md-6"><label class="form-label">SMTP password</label><input type="password" class="form-control" name="mail_password" value="{{ settings.mail_password }}"></div>
+                <div class="col-md-6"><label class="form-label">From email</label><input class="form-control" name="mail_from_email" value="{{ settings.mail_from_email }}"></div>
+                <div class="col-md-6"><label class="form-label">From name</label><input class="form-control" name="mail_from_name" value="{{ settings.mail_from_name }}"></div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-3">Save settings</button>
+        </form>
+    </article>
+    <article class="glass-card">
+        <div class="section-heading"><div><span class="eyebrow">Email Test</span><h2>Verify SMTP</h2></div></div>
+        <form method="POST" action="{{ url_for('admin.test_email') }}" class="stack-form">
+            <div><label class="form-label">Test email</label><input class="form-control" name="test_email" placeholder="teacher@school.edu"></div>
+            <div class="inline-note inline-note--warning"><i class="bi bi-envelope"></i>Forgot password and low-attendance alert emails both use these SMTP settings. Save them first, then run a test.</div>
+            <button type="submit" class="btn btn-outline-secondary">Send test email</button>
+        </form>
+    </article>
+</section>
+{% endblock %}

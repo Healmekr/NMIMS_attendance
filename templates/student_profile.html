@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Student Profile - Smart Attendance{% endblock %}
+{% block main_class %}app-main--wide{% endblock %}
+{% block content %}
+<section class="page-banner reveal">
+    <div>
+        <span class="eyebrow">Student Profile</span>
+        <h1>{{ student.name }}</h1>
+        <p>Roll {{ student.roll_number }} | {{ student['class'] or 'Class not set' }}{% if student.section %} - {{ student.section }}{% endif %}</p>
+    </div>
+    <div class="page-banner__actions">
+        <span class="status-tag {% if sample_count >= 50 %}status-tag--success{% elif sample_count > 0 %}status-tag--warning{% else %}status-tag--muted{% endif %}">{{ sample_count }} face samples</span>
+        <a href="{{ url_for('student.edit_student', student_id=student.id) }}" class="btn btn-outline-secondary">Edit</a>
+    </div>
+</section>
+
+<section class="content-grid reveal reveal-delay-1">
+    <article class="glass-card">
+        <div class="section-heading"><div><span class="eyebrow">Contacts</span><h2>Student details</h2></div></div>
+        <div class="profile-grid">
+            <div class="profile-item"><span>Student email</span><strong>{{ student.email or 'Not set' }}</strong></div>
+            <div class="profile-item"><span>Guardian email</span><strong>{{ student.guardian_email or 'Not set' }}</strong></div>
+            <div class="profile-item"><span>Phone</span><strong>{{ student.phone or 'Not set' }}</strong></div>
+            <div class="profile-item"><span>Attendance records</span><strong>{{ history_stats.total_records or 0 }}</strong></div>
+            <div class="profile-item"><span>Attended</span><strong>{{ history_stats.attended_records or 0 }}</strong></div>
+            <div class="profile-item"><span>Absent</span><strong>{{ history_stats.absent_records or 0 }}</strong></div>
+        </div>
+    </article>
+    <article class="glass-card">
+        <div class="section-heading"><div><span class="eyebrow">History</span><h2>Recent attendance</h2></div></div>
+        <div class="timeline-list">
+            {% for row in history[:8] %}
+            <div class="timeline-item"><div class="timeline-marker"></div><div><strong>{{ row.date }} | {{ row.status }}</strong><p>{{ row.subject or 'General attendance' }} | {{ row.period_name or row.time }} | {{ row.teacher_name }}</p></div></div>
+            {% else %}
+            <div class="empty-state compact-empty"><i class="bi bi-calendar-x"></i><h3>No attendance history yet</h3><p>This student has not been marked in any session yet.</p></div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+{% endblock %}

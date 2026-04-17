@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Smart Attendance{% endblock %}
+{% block main_class %}app-main--wide{% endblock %}
+{% block content %}
+<section class="hero-panel reveal">
+    <div class="hero-copy">
+        <span class="eyebrow">Academic Attendance Platform</span>
+        <h1>Run daily attendance, session by session, with teacher-friendly control.</h1>
+        <p>Create an academic session, scan attendance, review low-attendance students, and manage records with a complete audit trail.</p>
+        <div class="hero-actions">
+            <a href="{{ url_for('attendance.attendance') }}" class="btn btn-primary btn-lg"><i class="bi bi-camera-video me-2"></i>Start live session</a>
+            <a href="{{ url_for('student.import_students') }}" class="btn btn-outline-light btn-lg app-btn-ghost"><i class="bi bi-upload me-2"></i>Import students</a>
+        </div>
+    </div>
+    <div class="hero-aside">
+        <div class="workflow-card float-card">
+            <h3>Teacher workflow</h3>
+            <div class="workflow-step"><span>1</span> Prepare or pick a class session</div>
+            <div class="workflow-step"><span>2</span> Capture attendance with face recognition</div>
+            <div class="workflow-step"><span>3</span> Manually correct exceptions if needed</div>
+            <div class="workflow-step"><span>4</span> Review reports and send alerts</div>
+        </div>
+    </div>
+</section>
+
+<section class="stats-grid reveal reveal-delay-1">
+    <article class="metric-card metric-card--teal">
+        <span class="metric-label">Students Registered</span>
+        <strong>{{ total_students }}</strong>
+        <p>Students currently available for attendance.</p>
+    </article>
+    <article class="metric-card metric-card--green">
+        <span class="metric-label">Marked Today</span>
+        <strong>{{ today_attendance }}</strong>
+        <p>Attendance records logged today with present or late status.</p>
+    </article>
+    <article class="metric-card metric-card--slate">
+        <span class="metric-label">Active Sessions</span>
+        <strong>{{ active_sessions }}</strong>
+        <p>Sessions currently live or recently created today.</p>
+    </article>
+</section>
+
+<section class="content-grid reveal reveal-delay-2">
+    <article class="glass-card">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Recent Sessions</span>
+                <h2>Latest academic activity</h2>
+            </div>
+            <a href="{{ url_for('attendance.attendance') }}" class="text-link">Open session console</a>
+        </div>
+        <div class="timeline-list">
+            {% for session in sessions %}
+            <div class="session-summary-card">
+                <div>
+                    <strong>{{ session.class_name }}{% if session.section %} - {{ session.section }}{% endif %}</strong>
+                    <p>{{ session.subject }} | {{ session.period_name }} | {{ session.session_date }}</p>
+                </div>
+                <span class="status-tag {% if session.status == 'Completed' %}status-tag--success{% else %}status-tag--warning{% endif %}">{{ session.status }}</span>
+            </div>
+            {% else %}
+            <div class="empty-state compact-empty">
+                <i class="bi bi-calendar-week"></i>
+                <h3>No academic sessions yet</h3>
+                <p>Create the first session from the attendance screen.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="glass-card">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">At Risk</span>
+                <h2>Low attendance students</h2>
+            </div>
+            <a href="{{ url_for('attendance.reports') }}" class="text-link">Open reports</a>
+        </div>
+        <div class="timeline-list">
+            {% for student in low_attendance %}
+            <div class="session-summary-card">
+                <div>
+                    <strong>{{ student.name }}</strong>
+                    <p>{{ student.roll_number }} | {{ student.attendance_percent }}% attendance</p>
+                </div>
+                <a href="{{ url_for('student.student_profile', student_id=student.id) }}" class="btn btn-sm btn-outline-secondary">Profile</a>
+            </div>
+            {% else %}
+            <div class="empty-state compact-empty">
+                <i class="bi bi-emoji-smile"></i>
+                <h3>No low attendance alerts</h3>
+                <p>Students will appear here when they fall below the configured threshold.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="glass-card reveal reveal-delay-2 mt-4">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Recent Attendance</span>
+            <h2>Latest recorded entries</h2>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table app-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in recent %}
+                <tr>
+                    <td><strong>{{ record['name'] }}</strong><div class="table-subtext">{{ record['roll_number'] }}</div></td>
+                    <td>{{ record['date'] }}</td>
+                    <td>{{ record['time'] }}</td>
+                    <td><span class="status-tag {% if record['status'] in ['Present', 'Late'] %}status-tag--success{% else %}status-tag--warning{% endif %}">{{ record['status'] }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4"><div class="empty-state compact-empty"><i class="bi bi-inbox"></i><h3>No attendance yet</h3><p>Start a session to populate this table.</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

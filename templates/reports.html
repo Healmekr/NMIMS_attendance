@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Reports - Smart Attendance{% endblock %}
+{% block main_class %}app-main--wide{% endblock %}
+{% block extra_head %}<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>{% endblock %}
+{% block content %}
+<section class="page-banner reveal">
+    <div>
+        <span class="eyebrow">Reporting Center</span>
+        <h1>Attendance insights and interventions</h1>
+        <p>Monitor class performance, daily attendance trends, and students who need action.</p>
+    </div>
+    <div class="page-banner__actions"><form method="POST" action="{{ url_for('attendance.send_low_attendance_alerts') }}"><button type="submit" class="btn btn-primary"><i class="bi bi-envelope me-2"></i>Send low attendance alerts</button></form></div>
+</section>
+<section class="content-grid reveal reveal-delay-1">
+    <article class="glass-card"><div class="section-heading"><div><span class="eyebrow">Daily Trend</span><h2>Attendance over time</h2></div></div><canvas id="dailyChart" height="140"></canvas></article>
+    <article class="glass-card"><div class="section-heading"><div><span class="eyebrow">Class Summary</span><h2>Class-wise performance</h2></div></div><canvas id="classChart" height="140"></canvas></article>
+</section>
+<section class="glass-card reveal reveal-delay-2 mt-4">
+    <div class="section-heading"><div><span class="eyebrow">Intervention List</span><h2>Students below threshold</h2></div></div>
+    <div class="table-responsive">
+        <table class="table app-table"><thead><tr><th>Student</th><th>Contacts</th><th>Attendance %</th><th>Action</th></tr></thead><tbody>
+        {% for student in low_attendance %}
+        <tr>
+            <td><strong>{{ student.name }}</strong><div class="table-subtext">{{ student.roll_number }}</div></td>
+            <td><strong>{{ student.email or 'No student email' }}</strong><div class="table-subtext">Guardian: {{ student.guardian_email or 'Not set' }}</div></td>
+            <td><span class="status-tag status-tag--warning">{{ student.attendance_percent }}%</span></td>
+            <td><a href="{{ url_for('student.student_profile', student_id=student.id) }}" class="btn btn-sm btn-outline-secondary">Profile</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4"><div class="empty-state compact-empty"><i class="bi bi-emoji-smile"></i><h3>No students below threshold</h3></div></td></tr>
+        {% endfor %}
+        </tbody></table>
+    </div>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+new Chart(document.getElementById('dailyChart'), {
+    type: 'line',
+    data: {
+        labels: [{% for item in daily|reverse %}'{{ item.date }}',{% endfor %}],
+        datasets: [{
+            label: 'Attended',
+            data: [{% for item in daily|reverse %}{{ item.attended or 0 }},{% endfor %}],
+            borderColor: '#33d1b4',
+            backgroundColor: 'rgba(51, 209, 180, 0.2)',
+            tension: 0.35,
+            fill: true
+        }]
+    },
+    options: { plugins: { legend: { labels: { color: '#e5eefb' } } }, scales: { x: { ticks: { color: '#9eb0cb' } }, y: { ticks: { color: '#9eb0cb' } } } }
+});
+new Chart(document.getElementById('classChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for item in class_summary %}'{{ item['class'] }}',{% endfor %}],
+        datasets: [{
+            label: 'Attendance %',
+            data: [{% for item in class_summary %}{{ item.attendance_percent or 0 }},{% endfor %}],
+            backgroundColor: ['#33d1b4', '#4f8cff', '#f4b740', '#ff8d94', '#6aeab7']
+        }]
+    },
+    options: { plugins: { legend: { labels: { color: '#e5eefb' } } }, scales: { x: { ticks: { color: '#9eb0cb' } }, y: { ticks: { color: '#9eb0cb' } } } }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+<nav class="navbar navbar-expand-lg app-navbar">
+    <div class="container-fluid app-navbar__container">
+        <a class="navbar-brand" href="{{ url_for('student.dashboard') }}">
+            <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span>
+            <span>
+                <strong>Smart Attendance</strong>
+                <small>Teacher Console</small>
+            </span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#appNavbar" aria-controls="appNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="appNavbar">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}" href="{{ url_for('student.dashboard') }}">Overview</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint in ['student.students_list', 'student.register', 'student.edit_student', 'student.student_profile', 'student.import_students'] %}active{% endif %}" href="{{ url_for('student.students_list') }}">Students</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint in ['attendance.attendance', 'attendance.edit_attendance'] %}active{% endif %}" href="{{ url_for('attendance.attendance') }}">Sessions</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'attendance.view_attendance' %}active{% endif %}" href="{{ url_for('attendance.view_attendance') }}">Records</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'attendance.reports' %}active{% endif %}" href="{{ url_for('attendance.reports') }}">Reports</a>
+                </li>
+                {% if user is defined and user and user.role == 'admin' %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {% if request.endpoint in ['admin.settings', 'admin.teachers', 'admin.activity'] %}active{% endif %}" href="#" id="adminMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin</a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="adminMenu">
+                        <li><a class="dropdown-item" href="{{ url_for('admin.settings') }}">Settings</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('admin.teachers') }}">Teachers</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('admin.activity') }}">Activity Log</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('admin.backup') }}">Download Backup</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+                {% if user is defined and user %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link nav-link--user dropdown-toggle" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="user-chip">
+                            <i class="bi bi-person-circle"></i>
+                            {{ user.full_name }}
+                        </span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                        <li class="dropdown-item-text small text-muted px-3">{{ user.role|title }} account</li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Log out</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

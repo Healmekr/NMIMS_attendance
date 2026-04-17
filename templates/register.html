@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{% if form_mode == 'edit' %}Edit Student{% else %}Register Student{% endif %} - Smart Attendance{% endblock %}
+{% block main_class %}app-main--wide{% endblock %}
+{% block content %}
+<section class="page-banner reveal">
+    <div>
+        <span class="eyebrow">Student Management</span>
+        <h1>{% if form_mode == 'edit' %}Edit student details{% else %}Register a new student{% endif %}</h1>
+        <p>{% if form_mode == 'edit' %}Keep student information accurate and ready for attendance alerts and reporting.{% else %}Create a complete student record including guardian contact details for alerts.{% endif %}</p>
+    </div>
+    <div class="page-banner__actions">
+        <a href="{{ url_for('student.students_list') }}" class="btn btn-outline-secondary">Back to students</a>
+    </div>
+</section>
+
+<section class="form-shell reveal reveal-delay-1">
+    <div class="glass-card glass-card--form">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Student Profile</span>
+                <h2>{% if form_mode == 'edit' %}Update information{% else %}Enter core details{% endif %}</h2>
+            </div>
+            {% if student %}<span class="status-tag">{{ student.face_samples }} face samples stored</span>{% endif %}
+        </div>
+
+        <form method="POST" action="{% if form_mode == 'edit' %}{{ url_for('student.edit_student', student_id=student.id) }}{% else %}{{ url_for('student.register') }}{% endif %}">
+            <div class="row g-4">
+                <div class="col-md-6"><label for="name" class="form-label">Full name</label><input type="text" class="form-control" id="name" name="name" required value="{{ student.name if student else '' }}"></div>
+                <div class="col-md-6"><label for="roll" class="form-label">Roll number</label><input type="text" class="form-control" id="roll" name="roll" required value="{{ student.roll_number if student else '' }}"></div>
+                <div class="col-md-4"><label for="class" class="form-label">Class</label><input type="text" class="form-control" id="class" name="class" value="{{ student['class'] if student else '' }}"></div>
+                <div class="col-md-4"><label for="section" class="form-label">Section</label><input type="text" class="form-control" id="section" name="section" value="{{ student.section if student else '' }}"></div>
+                <div class="col-md-4"><label for="phone" class="form-label">Phone</label><input type="text" class="form-control" id="phone" name="phone" value="{{ student.phone if student else '' }}"></div>
+                <div class="col-md-6"><label for="email" class="form-label">Student email</label><input type="email" class="form-control" id="email" name="email" value="{{ student.email if student else '' }}"></div>
+                <div class="col-md-6"><label for="guardian_email" class="form-label">Guardian email</label><input type="email" class="form-control" id="guardian_email" name="guardian_email" value="{{ student.guardian_email if student else '' }}"></div>
+            </div>
+            <div class="inline-note mt-4"><i class="bi bi-info-circle-fill"></i>{% if form_mode == 'edit' %}Save changes here, then re-capture the face only if the stored sample set needs replacement.{% else %}After saving, the app will open face capture automatically so the record is fully usable.{% endif %}</div>
+            <div class="form-actions mt-4">
+                <button type="submit" class="btn btn-primary btn-lg">{% if form_mode == 'edit' %}<i class="bi bi-check2-circle me-2"></i>Save changes{% else %}<i class="bi bi-camera me-2"></i>Save and capture face{% endif %}</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

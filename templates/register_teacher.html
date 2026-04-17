@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Teacher Registration - Smart Attendance{% endblock %}
+{% block body_class %}auth-shell{% endblock %}
+{% block navbar %}{% endblock %}
+{% block content %}
+<section class="auth-layout auth-layout--single reveal">
+    <div class="surface auth-card auth-card--wide">
+        <h1 class="surface__title text-start">Create teacher account</h1>
+        <p class="surface__subtitle text-start">Add a professional account for a teacher who will manage attendance.</p>
+        <form method="POST" class="stack-form">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="full_name" class="form-label">Full name</label>
+                    <input type="text" class="form-control" id="full_name" name="full_name" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" name="username" required autocomplete="username">
+                </div>
+                <div class="col-md-6">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" required autocomplete="new-password" minlength="8">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-auth mt-4">Create account</button>
+        </form>
+        <div class="auth-meta justify-content-start">
+            <a href="{{ url_for('auth.login') }}">Back to sign in</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Attendance Sessions - Smart Attendance{% endblock %}
+{% block main_class %}app-main--wide{% endblock %}
+{% block content %}
+<section class="page-banner reveal">
+    <div>
+        <span class="eyebrow">Live Session Console</span>
+        <h1>Create or continue an academic attendance session</h1>
+        <p>Attendance now works session-wise with class, subject, period, and semester context instead of only a plain daily mark.</p>
+    </div>
+    <div class="page-banner__actions">
+        <a href="{{ url_for('attendance.view_attendance') }}" class="btn btn-outline-secondary">Open records</a>
+    </div>
+</section>
+
+{% if not training_ready %}
+<div class="inline-note inline-note--warning reveal reveal-delay-1"><i class="bi bi-exclamation-triangle-fill"></i>No trained face data is available yet. Register students and capture face samples before starting attendance.</div>
+{% endif %}
+
+<section class="workspace-grid reveal reveal-delay-1">
+    <article class="glass-card glass-card--media">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Session Setup</span>
+                <h2>Start with the right academic context</h2>
+            </div>
+        </div>
+        <form id="sessionForm" class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Use existing session</label>
+                <select class="form-select form-control" name="session_id" id="sessionSelect">
+                    <option value="">Create a new session instead</option>
+                    {% for session in recent_sessions %}
+                    <option value="{{ session.id }}">{{ session.session_date }} | {{ session.class_name }}{% if session.section %} - {{ session.section }}{% endif %} | {{ session.subject }} | {{ session.period_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6"><label class="form-label">Class</label><input class="form-control" name="class_name" value="" placeholder="Class 10"></div>
+            <div class="col-md-4"><label class="form-label">Section</label><input class="form-control" name="section" placeholder="A"></div>
+            <div class="col-md-4"><label class="form-label">Subject</label><input class="form-control" name="subject" placeholder="Mathematics"></div>
+            <div class="col-md-4"><label class="form-label">Period</label><input class="form-control" name="period_name" placeholder="Period 1"></div>
+            <div class="col-md-4"><label class="form-label">Semester</label><input class="form-control" name="semester" placeholder="Semester 1"></div>
+            <div class="col-md-4"><label class="form-label">Session date</label><input type="date" class="form-control" name="session_date" value="{{ today }}"></div>
+            <div class="col-md-4"><label class="form-label">Start time</label><input type="time" class="form-control" name="start_time" value="{{ now_time }}"></div>
+            <div class="col-12"><label class="form-label">Notes</label><input class="form-control" name="notes" placeholder="Optional session notes"></div>
+        </form>
+
+        <div class="inline-note mt-4" id="sessionMeta"><i class="bi bi-info-circle-fill"></i>Select an existing session or fill in the academic details above before starting attendance.</div>
+
+        <div class="video-wrap mt-4">
+            <img id="videoFeed" class="video-feed" src="" alt="Camera feed">
+            <div id="statusOverlay" class="status-pill">Press start after the session details are ready.</div>
+        </div>
+        <div class="form-actions mt-4">
+            <button id="startBtn" type="button" class="btn btn-success btn-lg" {% if not training_ready %}disabled{% endif %}><i class="bi bi-play-circle me-2"></i>Start attendance</button>
+            <button id="stopBtn" type="button" class="btn btn-danger btn-lg" style="display:none;"><i class="bi bi-stop-circle me-2"></i>Finish session</button>
+        </div>
+    </article>
+
+    <aside class="glass-card">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Live Results</span>
+                <h2>Recognized students</h2>
+            </div>
+        </div>
+        <div id="detectedList" class="session-list"><div class="empty-state compact-empty"><i class="bi bi-person-check"></i><h3>No students detected yet</h3><p>Recognized students will appear here live.</p></div></div>
+        <div class="result-panel mt-4"><i class="bi bi-calendar-check-fill"></i><div><strong id="stats">Ready for a new session</strong><p>Each student is saved once per academic session and every manual change is audited.</p></div></div>
+    </aside>
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+const videoFeed = document.getElementById('videoFeed');
+const startBtn = document.getElementById('startBtn');
+const stopBtn = document.getElementById('stopBtn');
+const statusOverlay = document.getElementById('statusOverlay');
+const detectedList = document.getElementById('detectedList');
+const stats = document.getElementById('stats');
+const sessionForm = document.getElementById('sessionForm');
+const sessionMeta = document.getElementById('sessionMeta');
+const feedUrl = '{{ url_for("attendance.video_feed") }}';
+let pollInterval = null;
+let isFinishing = false;
+
+startBtn.addEventListener('click', function() {
+    const formData = new FormData(sessionForm);
+    const payload = Object.fromEntries(formData.entries());
+    fetch('{{ url_for("attendance.start_attendance") }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (!data.success) {
+            alert(data.error || 'Could not start attendance.');
+            return;
+        }
+        const meta = data.session;
+        sessionMeta.innerHTML = '<i class="bi bi-bookmark-star-fill"></i> Session live: <strong>' + meta.class_name + '</strong>' + (meta.section ? ' - ' + meta.section : '') + ' | ' + meta.subject + ' | ' + meta.period_name + ' | ' + meta.session_date;
+        videoFeed.src = feedUrl + '?t=' + Date.now();
+        startBtn.style.display = 'none';
+        stopBtn.style.display = 'inline-flex';
+        statusOverlay.textContent = 'Attendance session is live. Keep students facing the camera.';
+        statusOverlay.classList.add('status-pill--success');
+        pollInterval = setInterval(fetchDetectedStudents, 800);
+    });
+});
+
+stopBtn.addEventListener('click', function() {
+    finishAttendance(true);
+});
+
+function fetchDetectedStudents() {
+    fetch('{{ url_for("attendance.get_detected_students") }}')
+        .then(r => r.json())
+        .then(data => {
+            const students = data.students || [];
+            updateDetectedList(students);
+            const count = data.count || students.length;
+            stats.textContent = count + ' student(s) recognized in this session';
+            if (count > 0) {
+                statusOverlay.textContent = 'Recognition active: ' + count + ' student(s) saved for this session.';
+            }
+        });
+}
+
+function finishAttendance(redirectAfter) {
+    if (isFinishing) return;
+    isFinishing = true;
+    if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+    }
+    fetch('{{ url_for("attendance.stop_attendance") }}', { method: 'POST', headers: { 'Content-Type': 'application/json' } })
+        .then(r => r.json())
+        .then(data => {
+            videoFeed.removeAttribute('src');
+            startBtn.style.display = 'inline-flex';
+            stopBtn.style.display = 'none';
+            statusOverlay.textContent = 'Session finished. Camera stopped immediately.';
+            updateDetectedList(data.students || []);
+            if (redirectAfter) {
+                setTimeout(function() {
+                    window.location.href = '{{ url_for("attendance.view_attendance") }}?session_id=' + (data.session_id || '');
+                }, 900);
+            }
+        })
+        .finally(function() { isFinishing = false; });
+}
+
+function updateDetectedList(students) {
+    if (!students.length) {
+        detectedList.innerHTML = '<div class="empty-state compact-empty"><i class="bi bi-person-check"></i><h3>No students detected yet</h3><p>Recognized students will appear here live.</p></div>';
+        return;
+    }
+    let html = '<div class="student-session-cards">';
+    students.forEach(function(s) {
+        html += '<div class="session-student-card"><div><strong>' + s.name + '</strong><span>Roll ' + s.roll + '</span></div><i class="bi bi-check-circle-fill"></i></div>';
+    });
+    html += '</div>';
+    detectedList.innerHTML = html;
+}
+</script>
+{% endblock %}
